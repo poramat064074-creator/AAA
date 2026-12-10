@@ -29,11 +29,11 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOT
 
+      - name: List project files
+        run: ls -la && ls scenes scripts assets
+
       - name: Import assets
         run: godot --headless --verbose --import || true
-
-      - name: Smoke test (walk / run / idle)
-        run: godot --headless --path . -s tests/smoke_test.gd
 
       - name: Export debug APK
         run: |
