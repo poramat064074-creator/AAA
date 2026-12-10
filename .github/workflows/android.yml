@@ -12,6 +12,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Arrange project folders
+        run: |
+          mkdir -p scenes scripts/core scripts/player scripts/ui \
+            assets/environment assets/characters/player tests tools
+          mvf() { if [ -f "$1" ]; then mv "$1" "$2"; fi; }
+          mvf Main.tscn scenes/
+          mvf main.gd scripts/core/
+          mvf player.gd scripts/player/
+          mvf touch_hud.gd scripts/ui/
+          mvf grid_ground.gdshader assets/environment/
+          mvf freya.glb assets/characters/player/
+          mvf smoke_test.gd tests/
+          mvf shot.gd tests/
+          mvf process_freya.py tools/
+          mvf preview_anim.py tools/
+          mvf glbinfo.py tools/
+          echo "---- project files ----"
+          find . -type f -not -path './.git/*' -not -path './.github/*' | sort
+          test -f project.godot
+          test -f export_presets.cfg
+          test -f scenes/Main.tscn
+          test -f assets/characters/player/freya.glb
+
       - name: Create debug keystore + editor settings
         run: |
           rm -f /root/debug.keystore
@@ -28,9 +51,6 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOT
-
-      - name: List project files
-        run: ls -la && ls scenes scripts assets
 
       - name: Import assets
         run: godot --headless --verbose --import || true
