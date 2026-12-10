@@ -28,8 +28,6 @@ jobs:
           mvf process_freya.py tools/
           mvf preview_anim.py tools/
           mvf glbinfo.py tools/
-          echo "---- project files ----"
-          find . -type f -not -path './.git/*' -not -path './.github/*' | sort
           test -f project.godot
           test -f export_presets.cfg
           test -f scenes/Main.tscn
@@ -41,16 +39,22 @@ jobs:
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
             -keystore /root/debug.keystore -storepass android \
             -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+          JAVA_DIR=$(dirname "$(dirname "$(readlink -f "$(which keytool)")")")
+          SDK_DIR=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}
+          echo "JAVA_DIR=$JAVA_DIR"
+          echo "SDK_DIR=$SDK_DIR"
+          ls "$JAVA_DIR" "$SDK_DIR"
           mkdir -p /root/.config/godot
-          cat > /root/.config/godot/editor_settings-4.3.tres << 'EOT'
+          cat > /root/.config/godot/editor_settings-4.3.tres << EOT
           [gd_resource type="EditorSettings" format=3]
           [resource]
-          export/android/android_sdk_path = "/usr/lib/android-sdk"
-          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "$SDK_DIR"
+          export/android/java_sdk_path = "$JAVA_DIR"
           export/android/debug_keystore = "/root/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOT
+          cat /root/.config/godot/editor_settings-4.3.tres
 
       - name: Import assets
         run: godot --headless --verbose --import || true
